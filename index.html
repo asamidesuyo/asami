@@ -4,85 +4,138 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Секретное сообщение</title>
-    <!-- Подключение Telegram Web App SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
+            user-select: none;
         }
 
         body {
-            background: radial-gradient(circle at center, #2b0a1a 0%, #0d0208 100%);
+            background: radial-gradient(circle at 50% 45%, #3a0c21 0%, #16040d 55%, #070104 100%);
             color: #ffffff;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             height: 100vh;
             width: 100vw;
             overflow: hidden;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
             position: relative;
         }
 
-        /* Экран приветствия */
+        /* Фоновый холст с мерцающими частицами */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Стартовый экран */
         #intro-screen {
+            position: relative;
+            z-index: 10;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding: 20px;
-            z-index: 10;
-            transition: opacity 0.8s ease, transform 0.8s ease;
+            padding: 36px 28px;
+            max-width: 90%;
+            width: 340px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 143, 163, 0.22);
+            border-radius: 28px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), inset 0 0 30px rgba(255, 77, 109, 0.08);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         #intro-screen.hidden {
             opacity: 0;
-            transform: scale(0.9);
+            transform: scale(0.85) translateY(-20px);
             pointer-events: none;
-            position: absolute;
+        }
+
+        .envelope-icon {
+            font-size: 2.8rem;
+            margin-bottom: 18px;
+            filter: drop-shadow(0 0 18px rgba(255, 77, 109, 0.7));
+            animation: floatIcon 3s ease-in-out infinite;
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
         }
 
         .intro-text {
-            font-size: 1.4rem;
-            font-weight: 500;
-            color: #ffd6e0;
-            margin-bottom: 30px;
-            line-height: 1.4;
-            text-shadow: 0 0 15px rgba(255, 77, 109, 0.5);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: #ffe5ec;
+            margin-bottom: 28px;
+            line-height: 1.3;
+            letter-spacing: 0.3px;
+            text-shadow: 0 0 20px rgba(255, 77, 109, 0.45);
         }
 
         .secret-btn {
-            background: linear-gradient(135deg, #ff4d6d, #c9184a);
-            color: white;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #ff4d6d 0%, #c9184a 100%);
+            color: #fff;
             border: none;
-            padding: 18px 36px;
-            font-size: 1.15rem;
+            padding: 16px 34px;
+            font-size: 1.05rem;
             font-weight: 600;
             border-radius: 50px;
             cursor: pointer;
-            box-shadow: 0 0 25px rgba(255, 77, 109, 0.6);
+            box-shadow: 0 0 25px rgba(255, 77, 109, 0.55), 0 8px 20px rgba(0, 0, 0, 0.35);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
-            animation: pulse-btn 2s infinite;
+            animation: pulseGlow 2.4s infinite ease-in-out;
+        }
+
+        .secret-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+            transform: skewX(-20deg);
+            animation: shimmer 3.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            35%, 100% { left: 150%; }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 77, 109, 0.45), 0 8px 20px rgba(0, 0, 0, 0.35); }
+            50% { box-shadow: 0 0 38px rgba(255, 77, 109, 0.85), 0 8px 25px rgba(0, 0, 0, 0.45); }
         }
 
         .secret-btn:active {
             transform: scale(0.94);
         }
 
-        @keyframes pulse-btn {
-            0% { box-shadow: 0 0 20px rgba(255, 77, 109, 0.5); }
-            50% { box-shadow: 0 0 35px rgba(255, 77, 109, 0.9); }
-            100% { box-shadow: 0 0 20px rgba(255, 77, 109, 0.5); }
-        }
-
         /* Экран с сердцем */
         #heart-screen {
-            position: absolute;
+            position: fixed;
+            inset: 0;
             width: 100%;
             height: 100%;
             display: flex;
@@ -90,7 +143,8 @@
             justify-content: center;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 1s ease;
+            z-index: 5;
+            transition: opacity 1.2s ease;
         }
 
         #heart-screen.visible {
@@ -104,55 +158,130 @@
             display: block;
         }
 
-        /* Центральная надпись, появляющаяся в конце */
+        /* Центральная надпись */
         .center-message {
             position: absolute;
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: #fff;
-            text-shadow: 0 0 20px #ff4d6d, 0 0 40px #ff4d6d;
-            opacity: 0;
-            transform: scale(0.5);
-            transition: opacity 1.5s ease, transform 1.5s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
             pointer-events: none;
+            opacity: 0;
+            transform: scale(0.6);
+            transition: opacity 1.6s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
             text-align: center;
         }
 
         .center-message.show {
             opacity: 1;
             transform: scale(1);
-            animation: heartbeat 1.5s infinite ease-in-out 1.5s;
+            animation: heartbeat 1.8s infinite ease-in-out 1.6s;
+        }
+
+        .center-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.3rem;
+            font-style: italic;
+            font-weight: 600;
+            color: #fff;
+            text-shadow: 0 0 20px #ff4d6d, 0 0 40px rgba(255, 77, 109, 0.8);
+        }
+
+        .center-heart {
+            font-size: 1.8rem;
+            filter: drop-shadow(0 0 15px rgba(255, 77, 109, 0.9));
         }
 
         @keyframes heartbeat {
             0%, 100% { transform: scale(1); }
-            15% { transform: scale(1.12); }
-            30% { transform: scale(1); }
-            45% { transform: scale(1.08); }
-            60% { transform: scale(1); }
+            14% { transform: scale(1.1); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.06); }
+            70% { transform: scale(1); }
         }
     </style>
 </head>
 <body>
 
+    <canvas id="bg-canvas"></canvas>
+
     <div id="intro-screen">
-        <div class="intro-text">Секретное сообщение для тебя,<br>открой его</div>
+        <div class="envelope-icon">💌</div>
+        <div class="intro-text">Секретное сообщение<br>для тебя, открой его</div>
         <button class="secret-btn" id="open-btn">Секретное сообщение</button>
     </div>
 
     <div id="heart-screen">
         <canvas id="heart-canvas"></canvas>
-        <div class="center-message" id="center-msg">Я тебя люблю ❤️</div>
+        <div class="center-message" id="center-msg">
+            <div class="center-title">Я люблю тебя</div>
+            <div class="center-heart">❤️</div>
+        </div>
     </div>
 
     <script>
         // Инициализация Telegram Web App
-        const tg = window.Telegram.WebApp;
-        tg.ready();
-        tg.expand();
-        tg.setHeaderColor('#16040d');
-        tg.setBackgroundColor('#0d0208');
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+            tg.setHeaderColor('#16040d');
+            tg.setBackgroundColor('#070104');
+        }
 
+        // 1. Фоновые мерцающие частицы
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        let stars = [];
+
+        function resizeBg() {
+            const dpr = window.devicePixelRatio || 1;
+            bgCanvas.width = window.innerWidth * dpr;
+            bgCanvas.height = window.innerHeight * dpr;
+            bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            stars = Array.from({ length: 65 }, () => ({
+                x: Math.random() * window.innerWidth,
+                y: Math.random() * window.innerHeight,
+                r: Math.random() * 1.8 + 0.4,
+                speedY: Math.random() * 0.25 + 0.05,
+                alpha: Math.random(),
+                phase: Math.random() * Math.PI * 2,
+                color: Math.random() > 0.4 ? '#ff8fa3' : '#ffffff'
+            }));
+        }
+
+        function animateBg(time) {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            bgCtx.clearRect(0, 0, w, h);
+
+            stars.forEach(s => {
+                s.y -= s.speedY;
+                if (s.y < -5) {
+                    s.y = h + 5;
+                    s.x = Math.random() * w;
+                }
+                const twinkle = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(time * 0.002 + s.phase));
+                bgCtx.save();
+                bgCtx.globalAlpha = twinkle * 0.65;
+                bgCtx.fillStyle = s.color;
+                bgCtx.shadowColor = '#ff4d6d';
+                bgCtx.shadowBlur = 8;
+                bgCtx.beginPath();
+                bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                bgCtx.fill();
+                bgCtx.restore();
+            });
+
+            requestAnimationFrame(animateBg);
+        }
+
+        window.addEventListener('resize', resizeBg);
+        resizeBg();
+        requestAnimationFrame(animateBg);
+
+        // 2. Анимация сердца из слов
         const openBtn = document.getElementById('open-btn');
         const introScreen = document.getElementById('intro-screen');
         const heartScreen = document.getElementById('heart-screen');
@@ -160,128 +289,5 @@
         const canvas = document.getElementById('heart-canvas');
         const ctx = canvas.getContext('2d');
 
-        // Фразы "Я люблю тебя" на разных языках
         const phrases = [
-            "Я люблю тебя", "I love you", "Je t'aime", "Te amo", "Ti amo",
-            "Ich liebe dich", "愛してる", "사랑해", "我爱你", "Eu te amo",
-            "Ik hou van jou", "Jag älskar dig", "Kocham cię", "Seni seviyorum",
-            "أحبك", "Σ'αγαπώ", "Mahal kita", "Anh yêu em", "ฉันรักคุณ",
-            "Miluji tě", "Szeretlek", "Te iubesc", "Jeg elsker dig", "Rakastan sinua",
-            "Я тебе кохаю", "Я цябе кахаю", "Сені сүйемін", "Мин сине яратам",
-            "Te voglio bene", "Ek is lief vir jou", "Volim te", "Obicham te"
-        ];
-
-        let words = [];
-        let animationStarted = false;
-
-        function resizeCanvas() {
-            const dpr = window.devicePixelRatio || 1;
-            canvas.width = window.innerWidth * dpr;
-            canvas.height = window.innerHeight * dpr;
-            ctx.scale(dpr, dpr);
-        }
-
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        // Генерация точек по математической формуле сердца
-        function createHeartWords() {
-            words = [];
-            const width = window.innerWidth;
-            const height = window.innerHeight;
-            const centerX = width / 2;
-            const centerY = height / 2 - 10;
-            const scale = Math.min(width, height) / 38; // Масштаб под любой экран
-
-            const layers = [1, 0.78, 0.55]; // Три вложенных контура для плотности
-            let delayCounter = 0;
-
-            layers.forEach((layerScale, layerIndex) => {
-                const count = layerIndex === 0 ? 55 : layerIndex === 1 ? 35 : 20;
-                for (let i = 0; i < count; i++) {
-                    const t = (i / count) * Math.PI * 2;
-                    // Параметрическое уравнение сердца
-                    const x = 16 * Math.pow(Math.sin(t), 3);
-                    const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-
-                    const phrase = phrases[(i + layerIndex * 7) % phrases.length];
-                    const colors = ['#ff4d6d', '#ff758f', '#ff8fa3', '#ffb3c1', '#ffffff'];
-
-                    words.push({
-                        text: phrase,
-                        targetX: centerX + x * scale * layerScale,
-                        targetY: centerY + y * scale * layerScale,
-                        alpha: 0,
-                        size: layerIndex === 0 ? 11 : layerIndex === 1 ? 10 : 9,
-                        color: colors[Math.floor(Math.random() * colors.length)],
-                        delay: delayCounter * 45, // Задержка постепенного появления (мс)
-                        pulseOffset: Math.random() * Math.PI * 2
-                    });
-                    delayCounter++;
-                }
-            });
-        }
-
-        let startTime = 0;
-
-        function animate(timestamp) {
-            if (!startTime) startTime = timestamp;
-            const elapsed = timestamp - startTime;
-
-            const width = window.innerWidth;
-            const height = window.innerHeight;
-            ctx.clearRect(0, 0, width, height);
-
-            const centerX = width / 2;
-            const centerY = height / 2 - 10;
-            // Лёгкое дыхание всего сердца
-            const pulse = 1 + Math.sin(elapsed * 0.0025) * 0.03;
-
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-
-            words.forEach(word => {
-                if (elapsed > word.delay) {
-                    const progress = Math.min(1, (elapsed - word.delay) / 800);
-                    word.alpha = progress;
-
-                    const dx = (word.targetX - centerX) * pulse;
-                    const dy = (word.targetY - centerY) * pulse;
-
-                    ctx.save();
-                    ctx.globalAlpha = word.alpha;
-                    ctx.font = `600 ${word.size}px -apple-system, BlinkMacSystemFont, sans-serif`;
-                    ctx.fillStyle = word.color;
-                    ctx.shadowColor = '#ff4d6d';
-                    ctx.shadowBlur = 10;
-                    ctx.fillText(word.text, centerX + dx, centerY + dy);
-                    ctx.restore();
-                }
-            });
-
-            // Показываем финальную надпись в центре, когда сердце почти собралось
-            if (elapsed > words.length * 45 + 300) {
-                centerMsg.classList.add('show');
-            }
-
-            requestAnimationFrame(animate);
-        }
-
-        openBtn.addEventListener('click', () => {
-            // Виброотклик в Telegram (если поддерживается устройством)
-            if (tg.HapticFeedback) {
-                tg.HapticFeedback.impactOccurred('medium');
-            }
-
-            introScreen.classList.add('hidden');
-            heartScreen.classList.add('visible');
-
-            if (!animationStarted) {
-                animationStarted = true;
-                createHeartWords();
-                requestAnimationFrame(animate);
-            }
-        });
-    </script>
-</body>
-</html>
+            "Я люблю тебя", "I
