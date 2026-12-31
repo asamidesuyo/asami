@@ -18,7 +18,7 @@
         }
 
         body {
-            background: radial-gradient(circle at 50% 45%, #3a0c21 0%, #16040d 55%, #070104 100%);
+            background: radial-gradient(circle at 50% 42%, #2c0919 0%, #12030a 60%, #070104 100%);
             color: #ffffff;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             height: 100vh;
@@ -49,43 +49,41 @@
             text-align: center;
             padding: 36px 28px;
             max-width: 90%;
-            width: 340px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 143, 163, 0.25);
-            border-radius: 28px;
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), inset 0 0 30px rgba(255, 77, 109, 0.08);
-            transition: opacity 0.8s ease, transform 0.8s ease;
+            width: 330px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 143, 163, 0.22);
+            border-radius: 26px;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+            transition: opacity 0.7s ease, transform 0.7s ease;
         }
 
         #intro-screen.hidden {
             opacity: 0;
-            transform: scale(0.85) translateY(-20px);
+            transform: scale(0.92);
             pointer-events: none;
         }
 
         .envelope-icon {
-            font-size: 2.8rem;
-            margin-bottom: 18px;
-            filter: drop-shadow(0 0 18px rgba(255, 77, 109, 0.7));
-            animation: floatIcon 3s ease-in-out infinite;
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            filter: drop-shadow(0 0 14px rgba(255, 77, 109, 0.55));
+            animation: floatIcon 3.2s ease-in-out infinite;
         }
 
         @keyframes floatIcon {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
+            50% { transform: translateY(-6px); }
         }
 
         .intro-text {
             font-family: 'Cormorant Garamond', serif;
-            font-size: 1.75rem;
+            font-size: 1.7rem;
             font-weight: 600;
-            color: #ffe5ec;
-            margin-bottom: 28px;
-            line-height: 1.3;
-            letter-spacing: 0.3px;
-            text-shadow: 0 0 20px rgba(255, 77, 109, 0.45);
+            color: #fff0f3;
+            margin-bottom: 26px;
+            line-height: 1.25;
         }
 
         .secret-btn {
@@ -95,42 +93,18 @@
             background: linear-gradient(135deg, #ff4d6d 0%, #c9184a 100%);
             color: #fff;
             border: none;
-            padding: 16px 34px;
-            font-size: 1.05rem;
+            padding: 15px 32px;
+            font-size: 1rem;
             font-weight: 600;
-            border-radius: 50px;
+            border-radius: 999px;
             cursor: pointer;
             touch-action: manipulation;
-            box-shadow: 0 0 25px rgba(255, 77, 109, 0.55), 0 8px 20px rgba(0, 0, 0, 0.35);
-            transition: transform 0.15s ease, box-shadow 0.2s ease;
-            animation: pulseGlow 2.4s infinite ease-in-out;
-        }
-
-        .secret-btn::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 60%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-            transform: skewX(-20deg);
-            animation: shimmer 3.5s infinite;
-            pointer-events: none;
-        }
-
-        @keyframes shimmer {
-            0% { left: -100%; }
-            35%, 100% { left: 150%; }
-        }
-
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 20px rgba(255, 77, 109, 0.45), 0 8px 20px rgba(0, 0, 0, 0.35); }
-            50% { box-shadow: 0 0 38px rgba(255, 77, 109, 0.85), 0 8px 25px rgba(0, 0, 0, 0.45); }
+            box-shadow: 0 8px 24px rgba(201, 24, 74, 0.45);
+            transition: transform 0.15s ease;
         }
 
         .secret-btn:active {
-            transform: scale(0.94);
+            transform: scale(0.95);
         }
 
         #heart-screen {
@@ -144,7 +118,7 @@
             opacity: 0;
             pointer-events: none;
             z-index: 5;
-            transition: opacity 1.2s ease;
+            transition: opacity 1s ease;
         }
 
         #heart-screen.visible {
@@ -159,43 +133,45 @@
 
         .center-message {
             position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -46%) scale(0.85);
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
+            padding: 10px 18px;
+            border-radius: 20px;
+            background: radial-gradient(circle, rgba(18, 3, 10, 0.85) 0%, rgba(18, 3, 10, 0) 75%);
             pointer-events: none;
             opacity: 0;
-            transform: scale(0.6);
-            transition: opacity 1.6s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
             text-align: center;
         }
 
         .center-message.show {
             opacity: 1;
-            transform: scale(1);
-            animation: heartbeat 1.8s infinite ease-in-out 1.6s;
+            transform: translate(-50%, -46%) scale(1);
         }
 
         .center-title {
             font-family: 'Cormorant Garamond', serif;
-            font-size: 2.3rem;
+            font-size: 1.85rem;
             font-style: italic;
             font-weight: 600;
-            color: #fff;
-            text-shadow: 0 0 20px #ff4d6d, 0 0 40px rgba(255, 77, 109, 0.8);
+            color: #ffffff;
+            text-shadow: 0 2px 16px rgba(255, 77, 109, 0.85);
+            white-space: nowrap;
         }
 
         .center-heart {
-            font-size: 1.8rem;
-            filter: drop-shadow(0 0 15px rgba(255, 77, 109, 0.9));
+            font-size: 1.35rem;
+            animation: gentlePulse 2s infinite ease-in-out;
         }
 
-        @keyframes heartbeat {
+        @keyframes gentlePulse {
             0%, 100% { transform: scale(1); }
-            14% { transform: scale(1.1); }
-            28% { transform: scale(1); }
-            42% { transform: scale(1.06); }
-            70% { transform: scale(1); }
+            50% { transform: scale(1.14); }
         }
     </style>
 </head>
@@ -218,19 +194,16 @@
     </div>
 
     <script>
-        // Безопасная инициализация Telegram Web App
         let tg = null;
         try {
             if (window.Telegram && window.Telegram.WebApp) {
                 tg = window.Telegram.WebApp;
                 tg.ready();
                 tg.expand();
-                if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#16040d');
+                if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#12030a');
                 if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#070104');
             }
-        } catch (e) {
-            console.warn('Telegram WebApp init skipped:', e);
-        }
+        } catch (e) {}
 
         const openBtn = document.getElementById('open-btn');
         const introScreen = document.getElementById('intro-screen');
@@ -239,23 +212,21 @@
         const canvas = document.getElementById('heart-canvas');
         const ctx = canvas.getContext('2d');
 
+        // Короткие фразы, чтобы они не налезали друг на друга
         const phrases = [
-            "Я люблю тебя", "I love you", "Je t'aime", "Te amo", "Ti amo",
-            "Ich liebe dich", "愛してる", "사랑해", "我爱你", "Eu te amo",
-            "Ik hou van jou", "Jag älskar dig", "Kocham cię", "Seni seviyorum",
-            "أحبك", "Σ'αγαπώ", "Mahal kita", "Anh yêu em", "ฉันรักคุณ",
-            "Miluji tě", "Szeretlek", "Te iubesc", "Jeg elsker dig", "Rakastan sinua",
-            "Я тебе кохаю", "Я цябе кахаю", "Сені сүйемін", "Мин сине яратам",
-            "Volim te", "Обичам те", "Te dua", "Naku penda", "Aroha nui"
+            "I love you", "Je t'aime", "Te amo", "Ti amo",
+            "Ich liebe dich", "愛してる", "사랑해", "我爱你",
+            "Eu te amo", "Seni seviyorum", "Kocham cię", "أحبك",
+            "Я люблю тебя", "Я тебе кохаю", "Mahal kita", "Anh yêu em",
+            "Miluji tě", "Szeretlek", "Te iubesc", "Rakastan sinua"
         ];
 
         let words = [];
-        let floatingHearts = [];
         let animationStarted = false;
         let startTime = 0;
 
         function resizeHeartCanvas() {
-            const dpr = window.devicePixelRatio || 1;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
             canvas.width = window.innerWidth * dpr;
             canvas.height = window.innerHeight * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -270,47 +241,42 @@
             const width = window.innerWidth;
             const height = window.innerHeight;
             const centerX = width / 2;
-            const centerY = height / 2 - 12;
-            const scale = Math.min(width, height) / 38;
+            const centerY = height / 2 - 8;
 
-            const layers = [
-                { scale: 1.0, count: 52, size: 11 },
-                { scale: 0.78, count: 36, size: 10 },
-                { scale: 0.56, count: 22, size: 9 }
+            // Масштаб подбирается так, чтобы сердце было крупным, но с полями по краям
+            const baseScale = Math.min(width / 38, height / 46);
+
+            // Внешний плотный контур + один мягкий внутренний контур
+            const rings = [
+                { scale: 1.0, count: 36, size: 10.5, alpha: 0.95, color: '#ff8fa3' },
+                { scale: 0.72, count: 22, size: 9.5, alpha: 0.65, color: '#ff5c77' }
             ];
 
-            const colors = ['#ff4d6d', '#ff758f', '#ff8fa3', '#ffb3c1', '#fff0f3'];
-            let delayCounter = 0;
+            let index = 0;
+            rings.forEach((ring, rIdx) => {
+                for (let i = 0; i < ring.count; i++) {
+                    const t = (i / ring.count) * Math.PI * 2;
+                    const hx = 16 * Math.pow(Math.sin(t), 3);
+                    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
 
-            layers.forEach((layer, layerIndex) => {
-                for (let i = 0; i < layer.count; i++) {
-                    const t = (i / layer.count) * Math.PI * 2;
-                    const x = 16 * Math.pow(Math.sin(t), 3);
-                    const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                    const targetX = centerX + hx * baseScale * ring.scale;
+                    const targetY = centerY + hy * baseScale * ring.scale;
+
+                    // Оставляем центральное окно свободным под надпись «Я люблю тебя»
+                    const distToCenter = Math.hypot(targetX - centerX, targetY - (centerY + 6));
+                    if (rIdx === 1 && distToCenter < 68) continue;
 
                     words.push({
-                        text: phrases[(i + layerIndex * 5) % phrases.length],
-                        targetX: centerX + x * scale * layer.scale,
-                        targetY: centerY + y * scale * layer.scale,
-                        size: layer.size,
-                        color: colors[(i + layerIndex) % colors.length],
-                        delay: delayCounter * 42
+                        text: phrases[index % phrases.length],
+                        targetX,
+                        targetY,
+                        size: ring.size,
+                        color: ring.color,
+                        maxAlpha: ring.alpha,
+                        delay: index * 35
                     });
-                    delayCounter++;
+                    index++;
                 }
-            });
-        }
-
-        function spawnFloatingHeart() {
-            const w = window.innerWidth;
-            const h = window.innerHeight;
-            floatingHearts.push({
-                x: Math.random() * w,
-                y: h + 20,
-                size: Math.random() * 12 + 8,
-                speedY: Math.random() * 1.1 + 0.5,
-                sway: Math.random() * Math.PI * 2,
-                alpha: Math.random() * 0.5 + 0.3
             });
         }
 
@@ -323,49 +289,30 @@
             ctx.clearRect(0, 0, width, height);
 
             const centerX = width / 2;
-            const centerY = height / 2 - 12;
-            const pulse = 1 + Math.sin(elapsed * 0.0028) * 0.035;
+            const centerY = height / 2 - 8;
+            const pulse = 1 + Math.sin(elapsed * 0.0022) * 0.02;
 
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
 
-            words.forEach(word => {
-                if (elapsed > word.delay) {
-                    const progress = Math.min(1, (elapsed - word.delay) / 1000);
-                    const ease = 1 - Math.pow(1 - progress, 3);
+            words.forEach(w => {
+                if (elapsed > w.delay) {
+                    const p = Math.min(1, (elapsed - w.delay) / 850);
+                    const ease = 1 - Math.pow(1 - p, 3);
 
-                    const currentX = centerX + (word.targetX - centerX) * ease * pulse;
-                    const currentY = centerY + (word.targetY - centerY) * ease * pulse;
+                    const x = centerX + (w.targetX - centerX) * (0.35 + 0.65 * ease) * pulse;
+                    const y = centerY + (w.targetY - centerY) * (0.35 + 0.65 * ease) * pulse;
 
                     ctx.save();
-                    ctx.globalAlpha = ease;
-                    ctx.font = `600 ${word.size}px 'Inter', -apple-system, sans-serif`;
-                    ctx.fillStyle = word.color;
-                    ctx.shadowColor = '#ff4d6d';
-                    ctx.shadowBlur = 12;
-                    ctx.fillText(word.text, currentX, currentY);
+                    ctx.globalAlpha = ease * w.maxAlpha;
+                    ctx.font = `500 ${w.size}px 'Inter', -apple-system, sans-serif`;
+                    ctx.fillStyle = w.color;
+                    ctx.fillText(w.text, x, y);
                     ctx.restore();
                 }
             });
 
-            if (Math.random() < 0.05 && floatingHearts.length < 18) {
-                spawnFloatingHeart();
-            }
-
-            floatingHearts.forEach((h, idx) => {
-                h.y -= h.speedY;
-                h.x += Math.sin(elapsed * 0.002 + h.sway) * 0.4;
-
-                ctx.save();
-                ctx.globalAlpha = h.alpha * Math.max(0, h.y / height);
-                ctx.font = `${h.size}px sans-serif`;
-                ctx.fillText('❤', h.x, h.y);
-                ctx.restore();
-
-                if (h.y < -30) floatingHearts.splice(idx, 1);
-            });
-
-            if (elapsed > words.length * 42 + 400) {
+            if (elapsed > 900) {
                 centerMsg.classList.add('show');
             }
 
@@ -378,7 +325,7 @@
 
             try {
                 if (tg && tg.HapticFeedback) {
-                    tg.HapticFeedback.impactOccurred('medium');
+                    tg.HapticFeedback.impactOccurred('light');
                 }
             } catch (e) {}
 
@@ -390,50 +337,34 @@
 
         openBtn.addEventListener('click', handleOpen);
 
-        // Фоновые частицы
+        // Тонкая звёздная пыль на фоне
         const bgCanvas = document.getElementById('bg-canvas');
         const bgCtx = bgCanvas.getContext('2d');
-        let stars = [];
+        let dots = [];
 
         function resizeBg() {
-            const dpr = window.devicePixelRatio || 1;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
             bgCanvas.width = window.innerWidth * dpr;
             bgCanvas.height = window.innerHeight * dpr;
             bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            stars = Array.from({ length: 65 }, () => ({
+            dots = Array.from({ length: 40 }, () => ({
                 x: Math.random() * window.innerWidth,
                 y: Math.random() * window.innerHeight,
-                r: Math.random() * 1.8 + 0.4,
-                speedY: Math.random() * 0.25 + 0.05,
-                phase: Math.random() * Math.PI * 2,
-                color: Math.random() > 0.4 ? '#ff8fa3' : '#ffffff'
+                r: Math.random() * 1.3 + 0.4,
+                phase: Math.random() * Math.PI * 2
             }));
         }
 
         function animateBg(time) {
-            const w = window.innerWidth;
-            const h = window.innerHeight;
-            bgCtx.clearRect(0, 0, w, h);
-
-            stars.forEach(s => {
-                s.y -= s.speedY;
-                if (s.y < -5) {
-                    s.y = h + 5;
-                    s.x = Math.random() * w;
-                }
-                const twinkle = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(time * 0.002 + s.phase));
-                bgCtx.save();
-                bgCtx.globalAlpha = twinkle * 0.65;
-                bgCtx.fillStyle = s.color;
-                bgCtx.shadowColor = '#ff4d6d';
-                bgCtx.shadowBlur = 8;
+            bgCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            dots.forEach(d => {
+                const a = 0.15 + 0.35 * (0.5 + 0.5 * Math.sin(time * 0.0018 + d.phase));
+                bgCtx.fillStyle = `rgba(255, 179, 193, ${a})`;
                 bgCtx.beginPath();
-                bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                bgCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
                 bgCtx.fill();
-                bgCtx.restore();
             });
-
             requestAnimationFrame(animateBg);
         }
 
