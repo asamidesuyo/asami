@@ -36,7 +36,6 @@
             position: relative;
         }
 
-        /* Лёгкий эффект старого монитора (сканлайны) */
         .scanlines {
             position: fixed;
             inset: 0;
@@ -108,22 +107,6 @@
         .tag-auth { color: #c084fc; }
         .tag-warn { color: var(--pink); }
 
-        .cursor {
-            display: inline-block;
-            width: 8px;
-            height: 15px;
-            background: var(--pink);
-            vertical-align: middle;
-            margin-left: 4px;
-            animation: blink 0.8s infinite;
-        }
-
-        @keyframes blink {
-            0%, 49% { opacity: 1; }
-            50%, 100% { opacity: 0; }
-        }
-
-        /* Прогресс-бар */
         #progress-wrap {
             margin-top: 24px;
             opacity: 0;
@@ -158,7 +141,6 @@
             transition: width 0.15s linear;
         }
 
-        /* Кнопка запуска */
         #action-wrap {
             margin-top: auto;
             padding-bottom: 24px;
@@ -235,8 +217,8 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 8px;
-            width: 80%;
+            gap: 6px;
+            width: 82%;
         }
 
         .protocol-badge {
@@ -264,6 +246,14 @@
             transform: translateY(0);
         }
 
+        .recipient-line {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 1.25rem;
+            color: #ffb3c6;
+            text-shadow: 0 0 14px rgba(255, 77, 121, 0.5);
+        }
+
         .lang-tag {
             font-size: 0.7rem;
             color: rgba(255, 255, 255, 0.45);
@@ -283,7 +273,6 @@
 
     <div class="scanlines"></div>
 
-    <!-- Терминал загрузки -->
     <div id="terminal">
         <div class="term-header">
             <span>KERNEL // v2.0.26</span>
@@ -307,18 +296,20 @@
         </div>
     </div>
 
-    <!-- Сцена сердца -->
     <div id="heart-scene">
         <canvas id="heart-canvas"></canvas>
         <div class="overlay-center">
-            <div class="protocol-badge">heart.Protocol :: active</div>
+            <div class="protocol-badge" id="protocol-target">heart.Protocol :: Настя</div>
             <div class="main-phrase" id="main-phrase">Я люблю тебя</div>
-            <div class="lang-tag" id="lang-tag">[RU]</div>
+            <div class="recipient-line" id="recipient-line">Настя</div>
+            <div class="lang-tag" id="lang-tag">[RU · Русский]</div>
         </div>
-        <div class="bottom-note">status: forever</div>
+        <div class="bottom-note" id="bottom-note">status: forever for Настя</div>
     </div>
 
     <script>
+        const TARGET_NAME = "Настя";
+
         let tg = null;
         try {
             if (window.Telegram && window.Telegram.WebApp) {
@@ -329,6 +320,10 @@
                 if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#070507');
             }
         } catch (e) {}
+
+        document.getElementById('protocol-target').textContent = `heart.Protocol :: ${TARGET_NAME}`;
+        document.getElementById('recipient-line').textContent = TARGET_NAME;
+        document.getElementById('bottom-note').textContent = `status: forever for ${TARGET_NAME}`;
 
         const logContainer = document.getElementById('log-container');
         const progressWrap = document.getElementById('progress-wrap');
@@ -344,7 +339,7 @@
         const logs = [
             { tag: '[status]', cls: 'tag-status', text: 'ready', delay: 400 },
             { tag: '[system]', cls: 'tag-sys', text: 'initializing heart.Protocol...', delay: 1100 },
-            { tag: '[auth]', cls: 'tag-auth', text: 'verifying target recipient... OK', delay: 1900 },
+            { tag: '[auth]', cls: 'tag-auth', text: `verifying recipient: ${TARGET_NAME}... OK`, delay: 1900 },
             { tag: '[kernel]', cls: 'tag-sys', text: 'decrypting secret_message.bin...', delay: 2600 },
             { tag: '[warning]', cls: 'tag-warn', text: 'critical overflow of feelings detected', delay: 4000 }
         ];
@@ -356,7 +351,6 @@
             logContainer.appendChild(line);
         }
 
-        // Запуск последовательности терминала
         logs.forEach(item => {
             setTimeout(() => appendLog(item), item.delay);
         });
@@ -378,22 +372,41 @@
             }, 70);
         }, 2600);
 
-        // Переводы для финала
         const phrases = [
-            { text: "Я люблю тебя", code: "[RU]" },
-            { text: "I love you", code: "[EN]" },
-            { text: "Je t'aime", code: "[FR]" },
-            { text: "Te amo", code: "[ES]" },
-            { text: "Ti amo", code: "[IT]" },
-            { text: "Ich liebe dich", code: "[DE]" },
-            { text: "愛してる", code: "[JP]" },
-            { text: "사랑해", code: "[KR]" },
-            { text: "我爱你", code: "[CN]" },
-            { text: "Seni seviyorum", code: "[TR]" },
-            { text: "Я тебе кохаю", code: "[UA]" }
+            { text: "Я люблю тебя", code: "[RU · Русский]" },
+            { text: "I love you", code: "[EN · English]" },
+            { text: "Je t'aime", code: "[FR · Français]" },
+            { text: "Te amo", code: "[ES · Español]" },
+            { text: "Ti amo", code: "[IT · Italiano]" },
+            { text: "Ich liebe dich", code: "[DE · Deutsch]" },
+            { text: "愛してる", code: "[JP · 日本語]" },
+            { text: "사랑해", code: "[KR · 한국어]" },
+            { text: "我爱你", code: "[CN · 中文]" },
+            { text: "Eu te amo", code: "[PT · Português]" },
+            { text: "Seni seviyorum", code: "[TR · Türkçe]" },
+            { text: "Я тебе кохаю", code: "[UA · Українська]" },
+            { text: "Kocham cię", code: "[PL · Polski]" },
+            { text: "Ik hou van jou", code: "[NL · Nederlands]" },
+            { text: "Jag älskar dig", code: "[SV · Svenska]" },
+            { text: "Jeg elsker dig", code: "[DA · Dansk]" },
+            { text: "Rakastan sinua", code: "[FI · Suomi]" },
+            { text: "أحبك", code: "[AR · العربية]" },
+            { text: "Σ'αγαπώ", code: "[EL · Ελληνικά]" },
+            { text: "Anh yêu em", code: "[VI · Tiếng Việt]" },
+            { text: "ฉันรักคุณ", code: "[TH · ไทย]" },
+            { text: "Mahal kita", code: "[TL · Tagalog]" },
+            { text: "Miluji tě", code: "[CS · Čeština]" },
+            { text: "Szeretlek", code: "[HU · Magyar]" },
+            { text: "Te iubesc", code: "[RO · Română]" },
+            { text: "Volim te", code: "[HR · Hrvatski]" },
+            { text: "Обичам те", code: "[BG · Български]" },
+            { text: "Я цябе кахаю", code: "[BY · Беларуская]" },
+            { text: "Сені сүйемін", code: "[KK · Қазақша]" },
+            { text: "Мин сине яратам", code: "[TT · Татарча]" },
+            { text: "Të dua", code: "[SQ · Shqip]" },
+            { text: "Aroha nui", code: "[MI · Māori]" }
         ];
 
-        // Анимация сердца из частиц
         const canvas = document.getElementById('heart-canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
@@ -418,7 +431,7 @@
             const cy = h / 2 - 10;
             const scale = Math.min(w, h) / 38;
 
-            const total = 150;
+            const total = 160;
             for (let i = 0; i < total; i++) {
                 const t = (i / total) * Math.PI * 2;
                 const hx = 16 * Math.pow(Math.sin(t), 3);
@@ -447,7 +460,6 @@
             const pulse = 1 + Math.sin(time * 0.0025) * 0.03;
 
             particles.forEach(p => {
-                // Плавный прилёт к контуру сердца
                 const goalX = cx + (p.tx - cx) * pulse;
                 const goalY = cy + (p.ty - cy) * pulse;
                 p.x += (goalX - p.x) * p.speed;
@@ -496,7 +508,7 @@
             setTimeout(() => {
                 mainPhrase.classList.add('active');
                 pIdx = 1;
-                setInterval(cyclePhrases, 2200);
+                setInterval(cyclePhrases, 2100);
             }, 600);
         });
     </script>
