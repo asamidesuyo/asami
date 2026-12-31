@@ -30,7 +30,6 @@
             position: relative;
         }
 
-        /* Фоновый холст с мерцающими частицами */
         #bg-canvas {
             position: fixed;
             inset: 0;
@@ -40,10 +39,9 @@
             z-index: 1;
         }
 
-        /* Стартовый экран */
         #intro-screen {
             position: relative;
-            z-index: 10;
+            z-index: 20;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -52,13 +50,13 @@
             padding: 36px 28px;
             max-width: 90%;
             width: 340px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 143, 163, 0.22);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 143, 163, 0.25);
             border-radius: 28px;
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), inset 0 0 30px rgba(255, 77, 109, 0.08);
-            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.8s ease, transform 0.8s ease;
         }
 
         #intro-screen.hidden {
@@ -92,6 +90,7 @@
 
         .secret-btn {
             position: relative;
+            z-index: 25;
             overflow: hidden;
             background: linear-gradient(135deg, #ff4d6d 0%, #c9184a 100%);
             color: #fff;
@@ -101,8 +100,9 @@
             font-weight: 600;
             border-radius: 50px;
             cursor: pointer;
+            touch-action: manipulation;
             box-shadow: 0 0 25px rgba(255, 77, 109, 0.55), 0 8px 20px rgba(0, 0, 0, 0.35);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
             animation: pulseGlow 2.4s infinite ease-in-out;
         }
 
@@ -116,6 +116,7 @@
             background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
             transform: skewX(-20deg);
             animation: shimmer 3.5s infinite;
+            pointer-events: none;
         }
 
         @keyframes shimmer {
@@ -132,7 +133,6 @@
             transform: scale(0.94);
         }
 
-        /* Экран с сердцем */
         #heart-screen {
             position: fixed;
             inset: 0;
@@ -149,7 +149,6 @@
 
         #heart-screen.visible {
             opacity: 1;
-            pointer-events: auto;
         }
 
         #heart-canvas {
@@ -158,7 +157,6 @@
             display: block;
         }
 
-        /* Центральная надпись */
         .center-message {
             position: absolute;
             display: flex;
@@ -208,7 +206,7 @@
     <div id="intro-screen">
         <div class="envelope-icon">💌</div>
         <div class="intro-text">Секретное сообщение<br>для тебя, открой его</div>
-        <button class="secret-btn" id="open-btn">Секретное сообщение</button>
+        <button type="button" class="secret-btn" id="open-btn">Секретное сообщение</button>
     </div>
 
     <div id="heart-screen">
@@ -220,16 +218,179 @@
     </div>
 
     <script>
-        // Инициализация Telegram Web App
-        const tg = window.Telegram?.WebApp;
-        if (tg) {
-            tg.ready();
-            tg.expand();
-            tg.setHeaderColor('#16040d');
-            tg.setBackgroundColor('#070104');
+        // Безопасная инициализация Telegram Web App
+        let tg = null;
+        try {
+            if (window.Telegram && window.Telegram.WebApp) {
+                tg = window.Telegram.WebApp;
+                tg.ready();
+                tg.expand();
+                if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#16040d');
+                if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#070104');
+            }
+        } catch (e) {
+            console.warn('Telegram WebApp init skipped:', e);
         }
 
-        // 1. Фоновые мерцающие частицы
+        const openBtn = document.getElementById('open-btn');
+        const introScreen = document.getElementById('intro-screen');
+        const heartScreen = document.getElementById('heart-screen');
+        const centerMsg = document.getElementById('center-msg');
+        const canvas = document.getElementById('heart-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const phrases = [
+            "Я люблю тебя", "I love you", "Je t'aime", "Te amo", "Ti amo",
+            "Ich liebe dich", "愛してる", "사랑해", "我爱你", "Eu te amo",
+            "Ik hou van jou", "Jag älskar dig", "Kocham cię", "Seni seviyorum",
+            "أحبك", "Σ'αγαπώ", "Mahal kita", "Anh yêu em", "ฉันรักคุณ",
+            "Miluji tě", "Szeretlek", "Te iubesc", "Jeg elsker dig", "Rakastan sinua",
+            "Я тебе кохаю", "Я цябе кахаю", "Сені сүйемін", "Мин сине яратам",
+            "Volim te", "Обичам те", "Te dua", "Naku penda", "Aroha nui"
+        ];
+
+        let words = [];
+        let floatingHearts = [];
+        let animationStarted = false;
+        let startTime = 0;
+
+        function resizeHeartCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            if (animationStarted) createHeartWords();
+        }
+
+        window.addEventListener('resize', resizeHeartCanvas);
+        resizeHeartCanvas();
+
+        function createHeartWords() {
+            words = [];
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            const centerX = width / 2;
+            const centerY = height / 2 - 12;
+            const scale = Math.min(width, height) / 38;
+
+            const layers = [
+                { scale: 1.0, count: 52, size: 11 },
+                { scale: 0.78, count: 36, size: 10 },
+                { scale: 0.56, count: 22, size: 9 }
+            ];
+
+            const colors = ['#ff4d6d', '#ff758f', '#ff8fa3', '#ffb3c1', '#fff0f3'];
+            let delayCounter = 0;
+
+            layers.forEach((layer, layerIndex) => {
+                for (let i = 0; i < layer.count; i++) {
+                    const t = (i / layer.count) * Math.PI * 2;
+                    const x = 16 * Math.pow(Math.sin(t), 3);
+                    const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+
+                    words.push({
+                        text: phrases[(i + layerIndex * 5) % phrases.length],
+                        targetX: centerX + x * scale * layer.scale,
+                        targetY: centerY + y * scale * layer.scale,
+                        size: layer.size,
+                        color: colors[(i + layerIndex) % colors.length],
+                        delay: delayCounter * 42
+                    });
+                    delayCounter++;
+                }
+            });
+        }
+
+        function spawnFloatingHeart() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            floatingHearts.push({
+                x: Math.random() * w,
+                y: h + 20,
+                size: Math.random() * 12 + 8,
+                speedY: Math.random() * 1.1 + 0.5,
+                sway: Math.random() * Math.PI * 2,
+                alpha: Math.random() * 0.5 + 0.3
+            });
+        }
+
+        function animateHeart(timestamp) {
+            if (!startTime) startTime = timestamp;
+            const elapsed = timestamp - startTime;
+
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            ctx.clearRect(0, 0, width, height);
+
+            const centerX = width / 2;
+            const centerY = height / 2 - 12;
+            const pulse = 1 + Math.sin(elapsed * 0.0028) * 0.035;
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            words.forEach(word => {
+                if (elapsed > word.delay) {
+                    const progress = Math.min(1, (elapsed - word.delay) / 1000);
+                    const ease = 1 - Math.pow(1 - progress, 3);
+
+                    const currentX = centerX + (word.targetX - centerX) * ease * pulse;
+                    const currentY = centerY + (word.targetY - centerY) * ease * pulse;
+
+                    ctx.save();
+                    ctx.globalAlpha = ease;
+                    ctx.font = `600 ${word.size}px 'Inter', -apple-system, sans-serif`;
+                    ctx.fillStyle = word.color;
+                    ctx.shadowColor = '#ff4d6d';
+                    ctx.shadowBlur = 12;
+                    ctx.fillText(word.text, currentX, currentY);
+                    ctx.restore();
+                }
+            });
+
+            if (Math.random() < 0.05 && floatingHearts.length < 18) {
+                spawnFloatingHeart();
+            }
+
+            floatingHearts.forEach((h, idx) => {
+                h.y -= h.speedY;
+                h.x += Math.sin(elapsed * 0.002 + h.sway) * 0.4;
+
+                ctx.save();
+                ctx.globalAlpha = h.alpha * Math.max(0, h.y / height);
+                ctx.font = `${h.size}px sans-serif`;
+                ctx.fillText('❤', h.x, h.y);
+                ctx.restore();
+
+                if (h.y < -30) floatingHearts.splice(idx, 1);
+            });
+
+            if (elapsed > words.length * 42 + 400) {
+                centerMsg.classList.add('show');
+            }
+
+            requestAnimationFrame(animateHeart);
+        }
+
+        function handleOpen() {
+            if (animationStarted) return;
+            animationStarted = true;
+
+            try {
+                if (tg && tg.HapticFeedback) {
+                    tg.HapticFeedback.impactOccurred('medium');
+                }
+            } catch (e) {}
+
+            introScreen.classList.add('hidden');
+            heartScreen.classList.add('visible');
+            createHeartWords();
+            requestAnimationFrame(animateHeart);
+        }
+
+        openBtn.addEventListener('click', handleOpen);
+
+        // Фоновые частицы
         const bgCanvas = document.getElementById('bg-canvas');
         const bgCtx = bgCanvas.getContext('2d');
         let stars = [];
@@ -245,7 +406,6 @@
                 y: Math.random() * window.innerHeight,
                 r: Math.random() * 1.8 + 0.4,
                 speedY: Math.random() * 0.25 + 0.05,
-                alpha: Math.random(),
                 phase: Math.random() * Math.PI * 2,
                 color: Math.random() > 0.4 ? '#ff8fa3' : '#ffffff'
             }));
@@ -280,14 +440,6 @@
         window.addEventListener('resize', resizeBg);
         resizeBg();
         requestAnimationFrame(animateBg);
-
-        // 2. Анимация сердца из слов
-        const openBtn = document.getElementById('open-btn');
-        const introScreen = document.getElementById('intro-screen');
-        const heartScreen = document.getElementById('heart-screen');
-        const centerMsg = document.getElementById('center-msg');
-        const canvas = document.getElementById('heart-canvas');
-        const ctx = canvas.getContext('2d');
-
-        const phrases = [
-            "Я люблю тебя", "I
+    </script>
+</body>
+</html>
