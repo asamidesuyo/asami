@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Секретное сообщение</title>
+    <title>heart.Protocol</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -18,102 +18,189 @@
         }
 
         :root {
-            --bg-dark: #090508;
-            --rose: #ff5c7a;
-            --rose-soft: #ff9ebb;
-            --cream: #fff5f7;
+            --bg: #070507;
+            --text-dim: #7c6f75;
+            --green: #4ade80;
+            --pink: #ff4d79;
+            --pink-glow: rgba(255, 77, 121, 0.55);
+            --white: #f8f0f2;
         }
 
         body {
-            background: radial-gradient(circle at 50% 38%, #240b16 0%, #0e0509 58%, var(--bg-dark) 100%);
-            color: var(--cream);
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--white);
+            font-family: 'JetBrains Mono', monospace;
             height: 100vh;
             width: 100vw;
             overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             position: relative;
         }
 
-        /* Стартовый экран */
-        #intro {
-            position: relative;
-            z-index: 10;
+        /* Лёгкий эффект старого монитора (сканлайны) */
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(255, 255, 255, 0.015) 0px,
+                rgba(255, 255, 255, 0.015) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* ЭКРАН 1: ТЕРМИНАЛ */
+        #terminal {
+            position: fixed;
+            inset: 0;
+            padding: 28px 22px;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            text-align: center;
-            padding: 24px;
-            transition: opacity 0.65s ease, transform 0.65s ease;
+            justify-content: flex-start;
+            z-index: 10;
+            transition: opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease;
         }
 
-        #intro.hide {
+        #terminal.exit {
             opacity: 0;
-            transform: translateY(-16px) scale(0.96);
+            transform: scale(1.06);
+            filter: blur(8px);
             pointer-events: none;
         }
 
-        .seal {
-            width: 76px;
-            height: 76px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 30%, #ff758f, #b5173b 75%);
+        .term-header {
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
             display: flex;
-            align-items: center;
+            justify-content: space-between;
+            letter-spacing: 0.08em;
+        }
+
+        #log-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .log-line {
+            opacity: 0;
+            transform: translateY(4px);
+            animation: appear 0.25s forwards ease-out;
+            word-break: break-word;
+        }
+
+        @keyframes appear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tag-status { color: var(--green); }
+        .tag-sys { color: #60a5fa; }
+        .tag-auth { color: #c084fc; }
+        .tag-warn { color: var(--pink); }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 15px;
+            background: var(--pink);
+            vertical-align: middle;
+            margin-left: 4px;
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        /* Прогресс-бар */
+        #progress-wrap {
+            margin-top: 24px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        #progress-wrap.show {
+            opacity: 1;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        #progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #60a5fa, var(--pink));
+            box-shadow: 0 0 12px var(--pink-glow);
+            transition: width 0.15s linear;
+        }
+
+        /* Кнопка запуска */
+        #action-wrap {
+            margin-top: auto;
+            padding-bottom: 24px;
+            display: flex;
             justify-content: center;
-            font-size: 2rem;
-            box-shadow: 0 0 36px rgba(255, 92, 122, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.4);
-            margin-bottom: 24px;
-            animation: breathe 3s ease-in-out infinite;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
         }
 
-        @keyframes breathe {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.06); }
+        #action-wrap.show {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
         }
 
-        .intro-kicker {
-            font-size: 0.78rem;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            color: var(--rose-soft);
-            opacity: 0.85;
-            margin-bottom: 10px;
-        }
-
-        .intro-title {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 2rem;
+        .exec-btn {
+            background: transparent;
+            color: var(--pink);
+            border: 1px solid var(--pink);
+            padding: 15px 34px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
             font-weight: 600;
-            line-height: 1.2;
-            color: var(--cream);
-            max-width: 280px;
-            margin-bottom: 28px;
-        }
-
-        .open-btn {
-            background: var(--cream);
-            color: #1a070f;
-            border: none;
-            padding: 14px 30px;
-            border-radius: 999px;
-            font-family: inherit;
-            font-size: 0.95rem;
-            font-weight: 600;
+            letter-spacing: 0.14em;
+            border-radius: 8px;
             cursor: pointer;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-            transition: transform 0.15s ease, background-color 0.2s ease;
+            box-shadow: 0 0 20px rgba(255, 77, 121, 0.2), inset 0 0 12px rgba(255, 77, 121, 0.1);
+            transition: all 0.2s ease;
+            touch-action: manipulation;
         }
 
-        .open-btn:active {
-            transform: scale(0.95);
-            background: var(--rose-soft);
+        .exec-btn:active {
+            background: var(--pink);
+            color: var(--bg);
+            transform: scale(0.96);
+            box-shadow: 0 0 30px var(--pink-glow);
         }
 
-        /* Основная сцена */
-        #scene {
+        /* ЭКРАН 2: СЕРДЦЕ */
+        #heart-scene {
             position: fixed;
             inset: 0;
             display: flex;
@@ -122,272 +209,295 @@
             justify-content: center;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.9s ease;
             z-index: 5;
+            background: radial-gradient(circle at 50% 45%, #220612 0%, #090306 60%, #050204 100%);
+            transition: opacity 1s ease;
         }
 
-        #scene.show {
+        #heart-scene.show {
             opacity: 1;
             pointer-events: auto;
         }
 
-        .heart-stage {
-            position: relative;
-            width: min(320px, 82vw);
-            height: min(320px, 82vw);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        #spark-canvas {
-            position: absolute;
-            inset: 0;
+        #heart-canvas {
             width: 100%;
             height: 100%;
+            display: block;
         }
 
-        .heart-svg {
-            position: relative;
-            width: 78%;
-            height: 78%;
-            overflow: visible;
-            filter: drop-shadow(0 0 14px rgba(255, 92, 122, 0.55));
-        }
-
-        .heart-path {
-            fill: none;
-            stroke: url(#heartGrad);
-            stroke-width: 2.2;
-            stroke-linecap: round;
-            stroke-dasharray: 560;
-            stroke-dashoffset: 560;
-            transition: stroke-dashoffset 2.1s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        #scene.show .heart-path {
-            stroke-dashoffset: 0;
-        }
-
-        .phrase-box {
+        .overlay-center {
             position: absolute;
-            inset: 0;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            padding: 20px;
-            text-align: center;
-            pointer-events: none;
+            gap: 8px;
+            width: 80%;
         }
 
-        .lang-phrase {
+        .protocol-badge {
+            font-size: 0.65rem;
+            letter-spacing: 0.22em;
+            color: var(--pink);
+            opacity: 0.85;
+            text-transform: uppercase;
+        }
+
+        .main-phrase {
             font-family: 'Cormorant Garamond', serif;
             font-style: italic;
             font-weight: 600;
-            font-size: clamp(1.55rem, 6.2vw, 2.15rem);
-            color: var(--cream);
-            text-shadow: 0 0 18px rgba(255, 92, 122, 0.65);
+            font-size: clamp(1.85rem, 7vw, 2.5rem);
+            color: #fff;
+            text-shadow: 0 0 24px rgba(255, 77, 121, 0.8);
             opacity: 0;
             transform: translateY(6px);
-            transition: opacity 0.55s ease, transform 0.55s ease;
-            line-height: 1.15;
+            transition: opacity 0.45s ease, transform 0.45s ease;
         }
 
-        .lang-phrase.active {
+        .main-phrase.active {
             opacity: 1;
             transform: translateY(0);
         }
 
-        .lang-sub {
-            margin-top: 6px;
+        .lang-tag {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.45);
+            letter-spacing: 0.12em;
+        }
+
+        .bottom-note {
+            position: absolute;
+            bottom: 36px;
             font-size: 0.72rem;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--rose-soft);
-            opacity: 0.75;
-        }
-
-        .caption {
-            margin-top: 22px;
-            font-size: 0.92rem;
-            color: rgba(255, 245, 247, 0.78);
-            text-align: center;
-            padding: 0 24px;
-            opacity: 0;
-            transform: translateY(8px);
-            transition: opacity 1s ease 0.7s, transform 1s ease 0.7s;
-        }
-
-        #scene.show .caption {
-            opacity: 1;
-            transform: translateY(0);
+            color: rgba(255, 255, 255, 0.35);
+            letter-spacing: 0.08em;
         }
     </style>
 </head>
 <body>
 
-    <div id="intro">
-        <div class="seal">✦</div>
-        <div class="intro-kicker">Для тебя</div>
-        <div class="intro-title">Секретное сообщение, открой его</div>
-        <button type="button" class="open-btn" id="open-btn">Открыть</button>
-    </div>
+    <div class="scanlines"></div>
 
-    <div id="scene">
-        <div class="heart-stage">
-            <canvas id="spark-canvas"></canvas>
+    <!-- Терминал загрузки -->
+    <div id="terminal">
+        <div class="term-header">
+            <span>KERNEL // v2.0.26</span>
+            <span>SECURE CONNECTION</span>
+        </div>
 
-            <svg class="heart-svg" viewBox="0 0 100 92">
-                <defs>
-                    <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#ffb3c6" />
-                        <stop offset="50%" stop-color="#ff5c7a" />
-                        <stop offset="100%" stop-color="#c9184a" />
-                    </linearGradient>
-                </defs>
-                <path class="heart-path" d="M50 84 C50 84 8 56 8 28 C8 15 18 7 29 7 C38 7 45 12 50 19 C55 12 62 7 71 7 C82 7 92 15 92 28 C92 56 50 84 50 84 Z" />
-            </svg>
+        <div id="log-container"></div>
 
-            <div class="phrase-box">
-                <div class="lang-phrase" id="phrase-text">Я люблю тебя</div>
-                <div class="lang-sub" id="phrase-lang">Русский</div>
+        <div id="progress-wrap">
+            <div class="progress-label">
+                <span>loading heart.Protocol</span>
+                <span id="percent-text">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div id="progress-fill"></div>
             </div>
         </div>
 
-        <div class="caption">На всех языках мира это звучит по-разному, но смысл один</div>
+        <div id="action-wrap">
+            <button type="button" class="exec-btn" id="exec-btn">[ RUN PROTOCOL ]</button>
+        </div>
+    </div>
+
+    <!-- Сцена сердца -->
+    <div id="heart-scene">
+        <canvas id="heart-canvas"></canvas>
+        <div class="overlay-center">
+            <div class="protocol-badge">heart.Protocol :: active</div>
+            <div class="main-phrase" id="main-phrase">Я люблю тебя</div>
+            <div class="lang-tag" id="lang-tag">[RU]</div>
+        </div>
+        <div class="bottom-note">status: forever</div>
     </div>
 
     <script>
+        let tg = null;
         try {
             if (window.Telegram && window.Telegram.WebApp) {
-                const tg = window.Telegram.WebApp;
+                tg = window.Telegram.WebApp;
                 tg.ready();
                 tg.expand();
-                if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#0e0509');
-                if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#090508');
+                if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#070507');
+                if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#070507');
             }
         } catch (e) {}
 
-        const translations = [
-            { text: "Я люблю тебя", lang: "Русский" },
-            { text: "I love you", lang: "English" },
-            { text: "Je t'aime", lang: "Français" },
-            { text: "Te amo", lang: "Español" },
-            { text: "Ti amo", lang: "Italiano" },
-            { text: "Ich liebe dich", lang: "Deutsch" },
-            { text: "愛してる", lang: "日本語" },
-            { text: "사랑해", lang: "한국어" },
-            { text: "我爱你", lang: "中文" },
-            { text: "Seni seviyorum", lang: "Türkçe" },
-            { text: "Eu te amo", lang: "Português" },
-            { text: "Я тебе кохаю", lang: "Українська" }
+        const logContainer = document.getElementById('log-container');
+        const progressWrap = document.getElementById('progress-wrap');
+        const progressFill = document.getElementById('progress-fill');
+        const percentText = document.getElementById('percent-text');
+        const actionWrap = document.getElementById('action-wrap');
+        const execBtn = document.getElementById('exec-btn');
+        const terminal = document.getElementById('terminal');
+        const heartScene = document.getElementById('heart-scene');
+        const mainPhrase = document.getElementById('main-phrase');
+        const langTag = document.getElementById('lang-tag');
+
+        const logs = [
+            { tag: '[status]', cls: 'tag-status', text: 'ready', delay: 400 },
+            { tag: '[system]', cls: 'tag-sys', text: 'initializing heart.Protocol...', delay: 1100 },
+            { tag: '[auth]', cls: 'tag-auth', text: 'verifying target recipient... OK', delay: 1900 },
+            { tag: '[kernel]', cls: 'tag-sys', text: 'decrypting secret_message.bin...', delay: 2600 },
+            { tag: '[warning]', cls: 'tag-warn', text: 'critical overflow of feelings detected', delay: 4000 }
         ];
 
-        const openBtn = document.getElementById('open-btn');
-        const intro = document.getElementById('intro');
-        const scene = document.getElementById('scene');
-        const phraseEl = document.getElementById('phrase-text');
-        const langEl = document.getElementById('phrase-lang');
-        const sparkCanvas = document.getElementById('spark-canvas');
-        const sCtx = sparkCanvas.getContext('2d');
-
-        let started = false;
-        let sparks = [];
-
-        function resizeSparks() {
-            const rect = sparkCanvas.getBoundingClientRect();
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            sparkCanvas.width = Math.max(1, rect.width * dpr);
-            sparkCanvas.height = Math.max(1, rect.height * dpr);
-            sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        function appendLog(item) {
+            const line = document.createElement('div');
+            line.className = 'log-line';
+            line.innerHTML = `<span class="${item.cls}">${item.tag}</span> ${item.text}`;
+            logContainer.appendChild(line);
         }
 
-        window.addEventListener('resize', resizeSparks);
-        resizeSparks();
+        // Запуск последовательности терминала
+        logs.forEach(item => {
+            setTimeout(() => appendLog(item), item.delay);
+        });
 
-        function initSparks() {
-            const rect = sparkCanvas.getBoundingClientRect();
-            const cx = rect.width / 2;
-            const cy = rect.height / 2;
-            const r = rect.width * 0.36;
-
-            sparks = Array.from({ length: 28 }, (_, i) => {
-                const t = (i / 28) * Math.PI * 2;
-                const hx = 16 * Math.pow(Math.sin(t), 3) / 16;
-                const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17;
-                return {
-                    x: cx + hx * r,
-                    y: cy + hy * r,
-                    vx: (Math.random() - 0.5) * 0.35,
-                    vy: -Math.random() * 0.5 - 0.15,
-                    life: Math.random(),
-                    size: Math.random() * 1.8 + 0.8,
-                    baseX: cx + hx * r,
-                    baseY: cy + hy * r
-                };
-            });
-        }
-
-        function drawSparks() {
-            const rect = sparkCanvas.getBoundingClientRect();
-            sCtx.clearRect(0, 0, rect.width, rect.height);
-
-            sparks.forEach(p => {
-                p.life += 0.012;
-                if (p.life > 1) {
-                    p.life = 0;
-                    p.x = p.baseX;
-                    p.y = p.baseY;
+        setTimeout(() => {
+            progressWrap.classList.add('show');
+            let pct = 0;
+            const interval = setInterval(() => {
+                pct += Math.floor(Math.random() * 8) + 4;
+                if (pct >= 100) {
+                    pct = 100;
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        actionWrap.classList.add('show');
+                    }, 350);
                 }
-                p.x += p.vx;
-                p.y += p.vy;
+                progressFill.style.width = pct + '%';
+                percentText.textContent = pct + '%';
+            }, 70);
+        }, 2600);
 
-                const alpha = Math.sin(p.life * Math.PI) * 0.7;
-                sCtx.fillStyle = `rgba(255, 179, 198, ${alpha})`;
-                sCtx.beginPath();
-                sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                sCtx.fill();
+        // Переводы для финала
+        const phrases = [
+            { text: "Я люблю тебя", code: "[RU]" },
+            { text: "I love you", code: "[EN]" },
+            { text: "Je t'aime", code: "[FR]" },
+            { text: "Te amo", code: "[ES]" },
+            { text: "Ti amo", code: "[IT]" },
+            { text: "Ich liebe dich", code: "[DE]" },
+            { text: "愛してる", code: "[JP]" },
+            { text: "사랑해", code: "[KR]" },
+            { text: "我爱你", code: "[CN]" },
+            { text: "Seni seviyorum", code: "[TR]" },
+            { text: "Я тебе кохаю", code: "[UA]" }
+        ];
+
+        // Анимация сердца из частиц
+        const canvas = document.getElementById('heart-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let heartActive = false;
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            if (heartActive) createParticles();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createParticles() {
+            particles = [];
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const cx = w / 2;
+            const cy = h / 2 - 10;
+            const scale = Math.min(w, h) / 38;
+
+            const total = 150;
+            for (let i = 0; i < total; i++) {
+                const t = (i / total) * Math.PI * 2;
+                const hx = 16 * Math.pow(Math.sin(t), 3);
+                const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+
+                const spread = 0.86 + Math.random() * 0.24;
+                particles.push({
+                    tx: cx + hx * scale * spread,
+                    ty: cy + hy * scale * spread,
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    size: Math.random() * 2.2 + 0.8,
+                    speed: 0.03 + Math.random() * 0.03,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function animateHeart(time) {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            ctx.clearRect(0, 0, w, h);
+
+            const cx = w / 2;
+            const cy = h / 2 - 10;
+            const pulse = 1 + Math.sin(time * 0.0025) * 0.03;
+
+            particles.forEach(p => {
+                // Плавный прилёт к контуру сердца
+                const goalX = cx + (p.tx - cx) * pulse;
+                const goalY = cy + (p.ty - cy) * pulse;
+                p.x += (goalX - p.x) * p.speed;
+                p.y += (goalY - p.y) * p.speed;
+
+                const alpha = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(time * 0.003 + p.phase));
+                ctx.fillStyle = `rgba(255, 77, 121, ${alpha})`;
+                ctx.shadowColor = '#ff4d79';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
             });
 
-            requestAnimationFrame(drawSparks);
+            requestAnimationFrame(animateHeart);
         }
 
-        let currentIdx = 0;
-        function showPhrase(idx) {
-            phraseEl.classList.remove('active');
+        let pIdx = 0;
+        function cyclePhrases() {
+            mainPhrase.classList.remove('active');
             setTimeout(() => {
-                const item = translations[idx % translations.length];
-                phraseEl.textContent = item.text;
-                langEl.textContent = item.lang;
-                phraseEl.classList.add('active');
-            }, 320);
+                const item = phrases[pIdx % phrases.length];
+                mainPhrase.textContent = item.text;
+                langTag.textContent = item.code;
+                mainPhrase.classList.add('active');
+                pIdx++;
+            }, 350);
         }
 
-        openBtn.addEventListener('click', () => {
-            if (started) return;
-            started = true;
+        execBtn.addEventListener('click', () => {
+            if (heartActive) return;
+            heartActive = true;
 
             try {
-                if (window.Telegram?.WebApp?.HapticFeedback) {
-                    window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
+                if (tg && tg.HapticFeedback) {
+                    tg.HapticFeedback.impactOccurred('medium');
                 }
             } catch (e) {}
 
-            intro.classList.add('hide');
-            scene.classList.add('show');
-            resizeSparks();
-            initSparks();
-            drawSparks();
+            terminal.classList.add('exit');
+            heartScene.classList.add('show');
+
+            createParticles();
+            requestAnimationFrame(animateHeart);
 
             setTimeout(() => {
-                phraseEl.classList.add('active');
-            }, 450);
-
-            setInterval(() => {
-                currentIdx++;
-                showPhrase(currentIdx);
-            }, 2200);
+                mainPhrase.classList.add('active');
+                pIdx = 1;
+                setInterval(cyclePhrases, 2200);
+            }, 600);
         });
     </script>
 </body>
