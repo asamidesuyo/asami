@@ -7,7 +7,7 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -17,10 +17,17 @@
             user-select: none;
         }
 
+        :root {
+            --bg-dark: #090508;
+            --rose: #ff5c7a;
+            --rose-soft: #ff9ebb;
+            --cream: #fff5f7;
+        }
+
         body {
-            background: radial-gradient(circle at 50% 42%, #2c0919 0%, #12030a 60%, #070104 100%);
-            color: #ffffff;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at 50% 38%, #240b16 0%, #0e0509 58%, var(--bg-dark) 100%);
+            color: var(--cream);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             height: 100vh;
             width: 100vw;
             overflow: hidden;
@@ -30,347 +37,358 @@
             position: relative;
         }
 
-        #bg-canvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        #intro-screen {
+        /* Стартовый экран */
+        #intro {
             position: relative;
-            z-index: 20;
+            z-index: 10;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
             text-align: center;
-            padding: 36px 28px;
-            max-width: 90%;
-            width: 330px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 143, 163, 0.22);
-            border-radius: 26px;
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-            transition: opacity 0.7s ease, transform 0.7s ease;
+            padding: 24px;
+            transition: opacity 0.65s ease, transform 0.65s ease;
         }
 
-        #intro-screen.hidden {
+        #intro.hide {
             opacity: 0;
-            transform: scale(0.92);
+            transform: translateY(-16px) scale(0.96);
             pointer-events: none;
         }
 
-        .envelope-icon {
-            font-size: 2.5rem;
-            margin-bottom: 16px;
-            filter: drop-shadow(0 0 14px rgba(255, 77, 109, 0.55));
-            animation: floatIcon 3.2s ease-in-out infinite;
+        .seal {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #ff758f, #b5173b 75%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 0 36px rgba(255, 92, 122, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+            margin-bottom: 24px;
+            animation: breathe 3s ease-in-out infinite;
         }
 
-        @keyframes floatIcon {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-6px); }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
         }
 
-        .intro-text {
+        .intro-kicker {
+            font-size: 0.78rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--rose-soft);
+            opacity: 0.85;
+            margin-bottom: 10px;
+        }
+
+        .intro-title {
             font-family: 'Cormorant Garamond', serif;
-            font-size: 1.7rem;
+            font-size: 2rem;
             font-weight: 600;
-            color: #fff0f3;
-            margin-bottom: 26px;
-            line-height: 1.25;
+            line-height: 1.2;
+            color: var(--cream);
+            max-width: 280px;
+            margin-bottom: 28px;
         }
 
-        .secret-btn {
-            position: relative;
-            z-index: 25;
-            overflow: hidden;
-            background: linear-gradient(135deg, #ff4d6d 0%, #c9184a 100%);
-            color: #fff;
+        .open-btn {
+            background: var(--cream);
+            color: #1a070f;
             border: none;
-            padding: 15px 32px;
-            font-size: 1rem;
-            font-weight: 600;
+            padding: 14px 30px;
             border-radius: 999px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
             cursor: pointer;
-            touch-action: manipulation;
-            box-shadow: 0 8px 24px rgba(201, 24, 74, 0.45);
-            transition: transform 0.15s ease;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+            transition: transform 0.15s ease, background-color 0.2s ease;
         }
 
-        .secret-btn:active {
+        .open-btn:active {
             transform: scale(0.95);
+            background: var(--rose-soft);
         }
 
-        #heart-screen {
+        /* Основная сцена */
+        #scene {
             position: fixed;
             inset: 0;
-            width: 100%;
-            height: 100%;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             opacity: 0;
             pointer-events: none;
+            transition: opacity 0.9s ease;
             z-index: 5;
-            transition: opacity 1s ease;
         }
 
-        #heart-screen.visible {
+        #scene.show {
             opacity: 1;
+            pointer-events: auto;
         }
 
-        #heart-canvas {
+        .heart-stage {
+            position: relative;
+            width: min(320px, 82vw);
+            height: min(320px, 82vw);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #spark-canvas {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
-            display: block;
         }
 
-        .center-message {
+        .heart-svg {
+            position: relative;
+            width: 78%;
+            height: 78%;
+            overflow: visible;
+            filter: drop-shadow(0 0 14px rgba(255, 92, 122, 0.55));
+        }
+
+        .heart-path {
+            fill: none;
+            stroke: url(#heartGrad);
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-dasharray: 560;
+            stroke-dashoffset: 560;
+            transition: stroke-dashoffset 2.1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #scene.show .heart-path {
+            stroke-dashoffset: 0;
+        }
+
+        .phrase-box {
             position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -46%) scale(0.85);
+            inset: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
-            padding: 10px 18px;
-            border-radius: 20px;
-            background: radial-gradient(circle, rgba(18, 3, 10, 0.85) 0%, rgba(18, 3, 10, 0) 75%);
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+            justify-content: center;
+            padding: 20px;
             text-align: center;
+            pointer-events: none;
         }
 
-        .center-message.show {
-            opacity: 1;
-            transform: translate(-50%, -46%) scale(1);
-        }
-
-        .center-title {
+        .lang-phrase {
             font-family: 'Cormorant Garamond', serif;
-            font-size: 1.85rem;
             font-style: italic;
             font-weight: 600;
-            color: #ffffff;
-            text-shadow: 0 2px 16px rgba(255, 77, 109, 0.85);
-            white-space: nowrap;
+            font-size: clamp(1.55rem, 6.2vw, 2.15rem);
+            color: var(--cream);
+            text-shadow: 0 0 18px rgba(255, 92, 122, 0.65);
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.55s ease, transform 0.55s ease;
+            line-height: 1.15;
         }
 
-        .center-heart {
-            font-size: 1.35rem;
-            animation: gentlePulse 2s infinite ease-in-out;
+        .lang-phrase.active {
+            opacity: 1;
+            transform: translateY(0);
         }
 
-        @keyframes gentlePulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.14); }
+        .lang-sub {
+            margin-top: 6px;
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--rose-soft);
+            opacity: 0.75;
+        }
+
+        .caption {
+            margin-top: 22px;
+            font-size: 0.92rem;
+            color: rgba(255, 245, 247, 0.78);
+            text-align: center;
+            padding: 0 24px;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 1s ease 0.7s, transform 1s ease 0.7s;
+        }
+
+        #scene.show .caption {
+            opacity: 1;
+            transform: translateY(0);
         }
     </style>
 </head>
 <body>
 
-    <canvas id="bg-canvas"></canvas>
-
-    <div id="intro-screen">
-        <div class="envelope-icon">💌</div>
-        <div class="intro-text">Секретное сообщение<br>для тебя, открой его</div>
-        <button type="button" class="secret-btn" id="open-btn">Секретное сообщение</button>
+    <div id="intro">
+        <div class="seal">✦</div>
+        <div class="intro-kicker">Для тебя</div>
+        <div class="intro-title">Секретное сообщение, открой его</div>
+        <button type="button" class="open-btn" id="open-btn">Открыть</button>
     </div>
 
-    <div id="heart-screen">
-        <canvas id="heart-canvas"></canvas>
-        <div class="center-message" id="center-msg">
-            <div class="center-title">Я люблю тебя</div>
-            <div class="center-heart">❤️</div>
+    <div id="scene">
+        <div class="heart-stage">
+            <canvas id="spark-canvas"></canvas>
+
+            <svg class="heart-svg" viewBox="0 0 100 92">
+                <defs>
+                    <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ffb3c6" />
+                        <stop offset="50%" stop-color="#ff5c7a" />
+                        <stop offset="100%" stop-color="#c9184a" />
+                    </linearGradient>
+                </defs>
+                <path class="heart-path" d="M50 84 C50 84 8 56 8 28 C8 15 18 7 29 7 C38 7 45 12 50 19 C55 12 62 7 71 7 C82 7 92 15 92 28 C92 56 50 84 50 84 Z" />
+            </svg>
+
+            <div class="phrase-box">
+                <div class="lang-phrase" id="phrase-text">Я люблю тебя</div>
+                <div class="lang-sub" id="phrase-lang">Русский</div>
+            </div>
         </div>
+
+        <div class="caption">На всех языках мира это звучит по-разному, но смысл один</div>
     </div>
 
     <script>
-        let tg = null;
         try {
             if (window.Telegram && window.Telegram.WebApp) {
-                tg = window.Telegram.WebApp;
+                const tg = window.Telegram.WebApp;
                 tg.ready();
                 tg.expand();
-                if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#12030a');
-                if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#070104');
+                if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#0e0509');
+                if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#090508');
             }
         } catch (e) {}
 
-        const openBtn = document.getElementById('open-btn');
-        const introScreen = document.getElementById('intro-screen');
-        const heartScreen = document.getElementById('heart-screen');
-        const centerMsg = document.getElementById('center-msg');
-        const canvas = document.getElementById('heart-canvas');
-        const ctx = canvas.getContext('2d');
-
-        // Короткие фразы, чтобы они не налезали друг на друга
-        const phrases = [
-            "I love you", "Je t'aime", "Te amo", "Ti amo",
-            "Ich liebe dich", "愛してる", "사랑해", "我爱你",
-            "Eu te amo", "Seni seviyorum", "Kocham cię", "أحبك",
-            "Я люблю тебя", "Я тебе кохаю", "Mahal kita", "Anh yêu em",
-            "Miluji tě", "Szeretlek", "Te iubesc", "Rakastan sinua"
+        const translations = [
+            { text: "Я люблю тебя", lang: "Русский" },
+            { text: "I love you", lang: "English" },
+            { text: "Je t'aime", lang: "Français" },
+            { text: "Te amo", lang: "Español" },
+            { text: "Ti amo", lang: "Italiano" },
+            { text: "Ich liebe dich", lang: "Deutsch" },
+            { text: "愛してる", lang: "日本語" },
+            { text: "사랑해", lang: "한국어" },
+            { text: "我爱你", lang: "中文" },
+            { text: "Seni seviyorum", lang: "Türkçe" },
+            { text: "Eu te amo", lang: "Português" },
+            { text: "Я тебе кохаю", lang: "Українська" }
         ];
 
-        let words = [];
-        let animationStarted = false;
-        let startTime = 0;
+        const openBtn = document.getElementById('open-btn');
+        const intro = document.getElementById('intro');
+        const scene = document.getElementById('scene');
+        const phraseEl = document.getElementById('phrase-text');
+        const langEl = document.getElementById('phrase-lang');
+        const sparkCanvas = document.getElementById('spark-canvas');
+        const sCtx = sparkCanvas.getContext('2d');
 
-        function resizeHeartCanvas() {
+        let started = false;
+        let sparks = [];
+
+        function resizeSparks() {
+            const rect = sparkCanvas.getBoundingClientRect();
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            canvas.width = window.innerWidth * dpr;
-            canvas.height = window.innerHeight * dpr;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            if (animationStarted) createHeartWords();
+            sparkCanvas.width = Math.max(1, rect.width * dpr);
+            sparkCanvas.height = Math.max(1, rect.height * dpr);
+            sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
-        window.addEventListener('resize', resizeHeartCanvas);
-        resizeHeartCanvas();
+        window.addEventListener('resize', resizeSparks);
+        resizeSparks();
 
-        function createHeartWords() {
-            words = [];
-            const width = window.innerWidth;
-            const height = window.innerHeight;
-            const centerX = width / 2;
-            const centerY = height / 2 - 8;
+        function initSparks() {
+            const rect = sparkCanvas.getBoundingClientRect();
+            const cx = rect.width / 2;
+            const cy = rect.height / 2;
+            const r = rect.width * 0.36;
 
-            // Масштаб подбирается так, чтобы сердце было крупным, но с полями по краям
-            const baseScale = Math.min(width / 38, height / 46);
-
-            // Внешний плотный контур + один мягкий внутренний контур
-            const rings = [
-                { scale: 1.0, count: 36, size: 10.5, alpha: 0.95, color: '#ff8fa3' },
-                { scale: 0.72, count: 22, size: 9.5, alpha: 0.65, color: '#ff5c77' }
-            ];
-
-            let index = 0;
-            rings.forEach((ring, rIdx) => {
-                for (let i = 0; i < ring.count; i++) {
-                    const t = (i / ring.count) * Math.PI * 2;
-                    const hx = 16 * Math.pow(Math.sin(t), 3);
-                    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-
-                    const targetX = centerX + hx * baseScale * ring.scale;
-                    const targetY = centerY + hy * baseScale * ring.scale;
-
-                    // Оставляем центральное окно свободным под надпись «Я люблю тебя»
-                    const distToCenter = Math.hypot(targetX - centerX, targetY - (centerY + 6));
-                    if (rIdx === 1 && distToCenter < 68) continue;
-
-                    words.push({
-                        text: phrases[index % phrases.length],
-                        targetX,
-                        targetY,
-                        size: ring.size,
-                        color: ring.color,
-                        maxAlpha: ring.alpha,
-                        delay: index * 35
-                    });
-                    index++;
-                }
+            sparks = Array.from({ length: 28 }, (_, i) => {
+                const t = (i / 28) * Math.PI * 2;
+                const hx = 16 * Math.pow(Math.sin(t), 3) / 16;
+                const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17;
+                return {
+                    x: cx + hx * r,
+                    y: cy + hy * r,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: -Math.random() * 0.5 - 0.15,
+                    life: Math.random(),
+                    size: Math.random() * 1.8 + 0.8,
+                    baseX: cx + hx * r,
+                    baseY: cy + hy * r
+                };
             });
         }
 
-        function animateHeart(timestamp) {
-            if (!startTime) startTime = timestamp;
-            const elapsed = timestamp - startTime;
+        function drawSparks() {
+            const rect = sparkCanvas.getBoundingClientRect();
+            sCtx.clearRect(0, 0, rect.width, rect.height);
 
-            const width = window.innerWidth;
-            const height = window.innerHeight;
-            ctx.clearRect(0, 0, width, height);
-
-            const centerX = width / 2;
-            const centerY = height / 2 - 8;
-            const pulse = 1 + Math.sin(elapsed * 0.0022) * 0.02;
-
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-
-            words.forEach(w => {
-                if (elapsed > w.delay) {
-                    const p = Math.min(1, (elapsed - w.delay) / 850);
-                    const ease = 1 - Math.pow(1 - p, 3);
-
-                    const x = centerX + (w.targetX - centerX) * (0.35 + 0.65 * ease) * pulse;
-                    const y = centerY + (w.targetY - centerY) * (0.35 + 0.65 * ease) * pulse;
-
-                    ctx.save();
-                    ctx.globalAlpha = ease * w.maxAlpha;
-                    ctx.font = `500 ${w.size}px 'Inter', -apple-system, sans-serif`;
-                    ctx.fillStyle = w.color;
-                    ctx.fillText(w.text, x, y);
-                    ctx.restore();
+            sparks.forEach(p => {
+                p.life += 0.012;
+                if (p.life > 1) {
+                    p.life = 0;
+                    p.x = p.baseX;
+                    p.y = p.baseY;
                 }
+                p.x += p.vx;
+                p.y += p.vy;
+
+                const alpha = Math.sin(p.life * Math.PI) * 0.7;
+                sCtx.fillStyle = `rgba(255, 179, 198, ${alpha})`;
+                sCtx.beginPath();
+                sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                sCtx.fill();
             });
 
-            if (elapsed > 900) {
-                centerMsg.classList.add('show');
-            }
-
-            requestAnimationFrame(animateHeart);
+            requestAnimationFrame(drawSparks);
         }
 
-        function handleOpen() {
-            if (animationStarted) return;
-            animationStarted = true;
+        let currentIdx = 0;
+        function showPhrase(idx) {
+            phraseEl.classList.remove('active');
+            setTimeout(() => {
+                const item = translations[idx % translations.length];
+                phraseEl.textContent = item.text;
+                langEl.textContent = item.lang;
+                phraseEl.classList.add('active');
+            }, 320);
+        }
+
+        openBtn.addEventListener('click', () => {
+            if (started) return;
+            started = true;
 
             try {
-                if (tg && tg.HapticFeedback) {
-                    tg.HapticFeedback.impactOccurred('light');
+                if (window.Telegram?.WebApp?.HapticFeedback) {
+                    window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
                 }
             } catch (e) {}
 
-            introScreen.classList.add('hidden');
-            heartScreen.classList.add('visible');
-            createHeartWords();
-            requestAnimationFrame(animateHeart);
-        }
+            intro.classList.add('hide');
+            scene.classList.add('show');
+            resizeSparks();
+            initSparks();
+            drawSparks();
 
-        openBtn.addEventListener('click', handleOpen);
+            setTimeout(() => {
+                phraseEl.classList.add('active');
+            }, 450);
 
-        // Тонкая звёздная пыль на фоне
-        const bgCanvas = document.getElementById('bg-canvas');
-        const bgCtx = bgCanvas.getContext('2d');
-        let dots = [];
-
-        function resizeBg() {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            bgCanvas.width = window.innerWidth * dpr;
-            bgCanvas.height = window.innerHeight * dpr;
-            bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-            dots = Array.from({ length: 40 }, () => ({
-                x: Math.random() * window.innerWidth,
-                y: Math.random() * window.innerHeight,
-                r: Math.random() * 1.3 + 0.4,
-                phase: Math.random() * Math.PI * 2
-            }));
-        }
-
-        function animateBg(time) {
-            bgCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-            dots.forEach(d => {
-                const a = 0.15 + 0.35 * (0.5 + 0.5 * Math.sin(time * 0.0018 + d.phase));
-                bgCtx.fillStyle = `rgba(255, 179, 193, ${a})`;
-                bgCtx.beginPath();
-                bgCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-                bgCtx.fill();
-            });
-            requestAnimationFrame(animateBg);
-        }
-
-        window.addEventListener('resize', resizeBg);
-        resizeBg();
-        requestAnimationFrame(animateBg);
+            setInterval(() => {
+                currentIdx++;
+                showPhrase(currentIdx);
+            }, 2200);
+        });
     </script>
 </body>
 </html>
