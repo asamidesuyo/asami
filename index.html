@@ -217,7 +217,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             width: 82%;
         }
 
@@ -244,14 +244,6 @@
         .main-phrase.active {
             opacity: 1;
             transform: translateY(0);
-        }
-
-        .recipient-line {
-            font-family: 'Cormorant Garamond', serif;
-            font-style: italic;
-            font-size: 1.25rem;
-            color: #ffb3c6;
-            text-shadow: 0 0 14px rgba(255, 77, 121, 0.5);
         }
 
         .lang-tag {
@@ -299,12 +291,11 @@
     <div id="heart-scene">
         <canvas id="heart-canvas"></canvas>
         <div class="overlay-center">
-            <div class="protocol-badge" id="protocol-target">heart.Protocol :: Настя</div>
+            <div class="protocol-badge">heart.Protocol :: active</div>
             <div class="main-phrase" id="main-phrase">Я люблю тебя</div>
-            <div class="recipient-line" id="recipient-line">Настя</div>
             <div class="lang-tag" id="lang-tag">[RU · Русский]</div>
         </div>
-        <div class="bottom-note" id="bottom-note">status: forever for Настя</div>
+        <div class="bottom-note">status: forever</div>
     </div>
 
     <script>
@@ -320,10 +311,6 @@
                 if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#070507');
             }
         } catch (e) {}
-
-        document.getElementById('protocol-target').textContent = `heart.Protocol :: ${TARGET_NAME}`;
-        document.getElementById('recipient-line').textContent = TARGET_NAME;
-        document.getElementById('bottom-note').textContent = `status: forever for ${TARGET_NAME}`;
 
         const logContainer = document.getElementById('log-container');
         const progressWrap = document.getElementById('progress-wrap');
